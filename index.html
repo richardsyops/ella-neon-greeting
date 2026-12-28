@@ -720,6 +720,7 @@
     <script>
         (function() {
             'use strict';
+            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             // ---------- PARTICLES ----------
             const canvas = document.getElementById('particles-canvas');
@@ -812,8 +813,10 @@
             // Optimize particle count based on device
             const isMobile = window.innerWidth < 768;
             const particleCount = isMobile ? 60 : 120;
-            initParticles(particleCount);
-            drawParticles();
+            if (!prefersReducedMotion) {
+                initParticles(particleCount);
+                drawParticles();
+            }
 
             // ---------- FLOATING HEARTS ----------
             const heartsContainer = document.getElementById('heartsContainer');
@@ -838,10 +841,12 @@
             }
 
             // Spawn hearts periodically
-            for (let i = 0; i < (isMobile ? 8 : 16); i++) {
-                setTimeout(createHeart, i * 600);
+            if (!prefersReducedMotion) {
+                for (let i = 0; i < (isMobile ? 8 : 16); i++) {
+                    setTimeout(createHeart, i * 600);
+                }
+                setInterval(createHeart, isMobile ? 4000 : 2800);
             }
-            setInterval(createHeart, isMobile ? 4000 : 2800);
 
             // ---------- TYPEWRITER ----------
             const typewriterElement = document.getElementById('typewriterText');
@@ -875,7 +880,11 @@
             }
 
             // Start typewriter after a small delay
-            setTimeout(typewriterLoop, 400);
+            if (prefersReducedMotion) {
+                typewriterElement.textContent = fullText;
+            } else {
+                setTimeout(typewriterLoop, 400);
+            }
 
             // ---------- SURPRISE MODAL ----------
             const modalOverlay = document.getElementById('modalOverlay');
